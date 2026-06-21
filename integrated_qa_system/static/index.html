@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>贤者 · 智慧问答</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --sage-green: #3d9b6e;
+            --sage-green-light: #5ecf96;
+            --sage-green-dark: #2a7352;
+            --cream: #fdf6ec;
+            --cream-dark: #f3e8d8;
+            --brown: #4a3728;
+            --brown-soft: #6b5344;
+            --gold: #d4a853;
+            --gold-light: #f0d490;
+            --glass: rgba(255, 252, 247, 0.72);
+            --glass-border: rgba(255, 255, 255, 0.55);
+            --shadow: 0 8px 32px rgba(74, 55, 40, 0.12);
+            --shadow-soft: 0 4px 16px rgba(61, 155, 110, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            color: var(--brown);
+            height: 100vh;
+            min-height: 100vh;
+            background:
+                linear-gradient(135deg, rgba(255, 209, 148, 0.35) 0%, rgba(212, 252, 121, 0.15) 50%, rgba(253, 246, 236, 0.9) 100%),
+                url('/static/img/xiawula.jpg') center/cover no-repeat fixed;
+            display: flex;
+            flex-direction: column;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            backdrop-filter: blur(2px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        header {
+            position: relative;
+            z-index: 2;
+            flex-shrink: 0;
+            padding: 0.85rem 1.5rem;
+            background: linear-gradient(90deg, rgba(42, 115, 82, 0.88), rgba(61, 155, 110, 0.78));
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header-btn {
+            width: 38px;
+            height: 38px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            cursor: pointer;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, transform 0.2s, border-color 0.2s;
+        }
+
+        .header-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .header-btn:active {
+            transform: translateY(0);
+        }
+
+        .brand-avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            object-fit: cover;
+            object-position: center 20%;
+            border: 2px solid var(--gold-light);
+            box-shadow: 0 0 0 3px rgba(212, 168, 83, 0.35);
+        }
+
+        .brand-text h1 {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.18em;
+            line-height: 1.2;
+        }
+
+        .brand-text p {
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.82);
+            letter-spacing: 0.06em;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.25rem;
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .chat-container {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+            height: 100%;
+            border-radius: 20px;
+            overflow: hidden;
+            background: var(--glass);
+            backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+        }
+
+        .sidebar {
+            width: 280px;
+            flex-shrink: 0;
+            min-height: 0;
+            overflow: hidden;
+            background: linear-gradient(180deg, rgba(253, 246, 236, 0.95) 0%, rgba(243, 232, 216, 0.85) 100%);
+            border-right: 1px solid rgba(212, 168, 83, 0.25);
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+        }
+
+        .sidebar-hero {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .sidebar-hero img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            object-position: center 15%;
+            display: block;
+        }
+
+        .sidebar-hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(42, 115, 82, 0.75), transparent 55%);
+            display: flex;
+            align-items: flex-end;
+            padding: 0.75rem;
+        }
+
+        .sidebar-hero-overlay span {
+            color: #fff;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.95rem;
+            letter-spacing: 0.12em;
+        }
+
+        .session-controls {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .new-session-btn,
+        .clear-history-btn {
+            flex: 1;
+            border: none;
+            padding: 0.55rem 0.75rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 500;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .new-session-btn {
+            background: linear-gradient(135deg, var(--sage-green), var(--sage-green-dark));
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(61, 155, 110, 0.35);
+        }
+
+        .clear-history-btn {
+            background: rgba(255, 255, 255, 0.7);
+            color: var(--brown-soft);
+            border: 1px solid rgba(212, 168, 83, 0.35);
+        }
+
+        .new-session-btn:hover,
+        .clear-history-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .history-title {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.92rem;
+            color: var(--sage-green-dark);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .history-title::before {
+            content: '★';
+            color: var(--gold);
+            font-size: 0.75rem;
+        }
+
+        .history-list {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+        }
+
+        .history-item.active {
+            background: rgba(61, 155, 110, 0.15);
+            border-color: rgba(61, 155, 110, 0.45);
+        }
+
+        .history-item.active .history-question {
+            color: var(--sage-green-dark);
+        }
+
+        .history-item {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.55);
+            border: 1px solid transparent;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.85);
+            border-color: rgba(61, 155, 110, 0.35);
+        }
+
+        .history-question {
+            font-weight: 600;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .history-answer {
+            color: var(--brown-soft);
+            font-size: 0.78rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 0.2rem;
+        }
+
+        .session-info {
+            font-size: 0.75rem;
+            color: var(--brown-soft);
+            margin-top: 0.75rem;
+            padding: 0.5rem 0.65rem;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+            word-break: break-all;
+        }
+
+        .main-content {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            background: rgba(255, 252, 247, 0.45);
+        }
+
+        .chat-history {
+            flex: 1;
+            min-height: 0;
+            padding: 1.25rem;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            margin-bottom: 1.1rem;
+            display: flex;
+            gap: 0.65rem;
+            align-items: flex-end;
+            animation: fadeIn 0.35s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            object-fit: cover;
+            border: 2px solid var(--gold-light);
+        }
+
+        .message-avatar.user {
+            background: linear-gradient(135deg, var(--sage-green-light), var(--sage-green));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 0.85rem;
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .message-body {
+            max-width: 78%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message-label {
+            font-size: 0.72rem;
+            color: var(--brown-soft);
+            margin-bottom: 0.25rem;
+            padding-left: 0.25rem;
+        }
+
+        .message-content {
+            padding: 0.85rem 1rem;
+            border-radius: 16px;
+            word-break: break-word;
+            line-height: 1.65;
+        }
+
+        .user-message {
+            flex-direction: row-reverse;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .user-message .message-body {
+            align-items: flex-end;
+        }
+
+        .user-message .message-content {
+            background: linear-gradient(135deg, var(--sage-green), var(--sage-green-dark));
+            color: #fff;
+            border-bottom-right-radius: 4px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .system-message {
+            align-self: flex-start;
+        }
+
+        .system-message .message-content {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(212, 168, 83, 0.25);
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 12px rgba(74, 55, 40, 0.06);
+        }
+
+        .message-content pre {
+            background: rgba(74, 55, 40, 0.06);
+            padding: 0.85rem;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin: 0.5rem 0;
+        }
+
+        .message-content code {
+            font-family: 'Courier New', monospace;
+            font-size: 0.88rem;
+        }
+
+        .typing-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 0.85rem 1rem;
+            background: rgba(255, 255, 255, 0.88);
+            border-radius: 16px;
+            border-bottom-left-radius: 4px;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(212, 168, 83, 0.25);
+        }
+
+        .typing-indicator span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--sage-green);
+            animation: typing 1s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) { animation-delay: 0.15s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.3s; }
+
+        @keyframes typing {
+            0%, 100% { transform: translateY(0); opacity: 0.5; }
+            50% { transform: translateY(-4px); opacity: 1; }
+        }
+
+        .chat-input-container {
+            flex-shrink: 0;
+            padding: 1rem 1.25rem 1.25rem;
+            border-top: 1px solid rgba(212, 168, 83, 0.2);
+            background: rgba(253, 246, 236, 0.75);
+            backdrop-filter: blur(8px);
+        }
+
+        .source-filter {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.65rem;
+            font-size: 0.85rem;
+            color: var(--brown-soft);
+        }
+
+        .source-filter select {
+            margin-left: 0.5rem;
+            padding: 0.35rem 0.65rem;
+            border-radius: 8px;
+            border: 1px solid rgba(212, 168, 83, 0.35);
+            background: rgba(255, 255, 255, 0.8);
+            color: var(--brown);
+            font-family: inherit;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: flex-end;
+            gap: 0.65rem;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(61, 155, 110, 0.25);
+            border-radius: 16px;
+            padding: 0.45rem 0.45rem 0.45rem 1rem;
+            box-shadow: 0 2px 12px rgba(61, 155, 110, 0.08);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-group:focus-within {
+            border-color: var(--sage-green);
+            box-shadow: 0 0 0 3px rgba(61, 155, 110, 0.15);
+        }
+
+        .chat-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 0.95rem;
+            resize: none;
+            min-height: 24px;
+            max-height: 120px;
+            font-family: inherit;
+            color: var(--brown);
+        }
+
+        .chat-input:focus {
+            outline: none;
+        }
+
+        .chat-input::placeholder {
+            color: rgba(107, 83, 68, 0.55);
+        }
+
+        .send-btn {
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--sage-green-light), var(--sage-green-dark));
+            color: #fff;
+            font-size: 1rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 12px rgba(61, 155, 110, 0.35);
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(253, 246, 236, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            visibility: hidden;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(61, 155, 110, 0.15);
+            border-radius: 50%;
+            border-top-color: var(--sage-green);
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .chat-history::-webkit-scrollbar,
+        .history-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-history::-webkit-scrollbar-thumb,
+        .history-list::-webkit-scrollbar-thumb {
+            background: rgba(61, 155, 110, 0.35);
+            border-radius: 3px;
+        }
+
+        /* 黑夜模式 */
+        [data-theme="dark"] {
+            --sage-green: #5ecf96;
+            --sage-green-light: #7ee0af;
+            --sage-green-dark: #3d9b6e;
+            --cream: #1c2421;
+            --cream-dark: #141a18;
+            --brown: #e8e2d8;
+            --brown-soft: #b5aa9c;
+            --gold: #d4a853;
+            --gold-light: #b8923f;
+            --glass: rgba(24, 32, 29, 0.88);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --shadow-soft: 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        [data-theme="dark"] body {
+            background:
+                linear-gradient(135deg, rgba(8, 18, 14, 0.92) 0%, rgba(16, 28, 24, 0.9) 50%, rgba(12, 20, 18, 0.94) 100%),
+                url('/static/img/xiawula.jpg') center/cover no-repeat fixed;
+        }
+
+        [data-theme="dark"] body::before {
+            backdrop-filter: blur(6px);
+            background: rgba(0, 0, 0, 0.35);
+        }
+
+        [data-theme="dark"] header {
+            background: linear-gradient(90deg, rgba(18, 40, 32, 0.96), rgba(28, 55, 44, 0.92));
+            border-bottom-color: rgba(255, 255, 255, 0.08);
+        }
+
+        [data-theme="dark"] .sidebar {
+            background: linear-gradient(180deg, rgba(24, 32, 29, 0.96) 0%, rgba(18, 24, 22, 0.92) 100%);
+            border-right-color: rgba(255, 255, 255, 0.06);
+        }
+
+        [data-theme="dark"] .main-content {
+            background: rgba(20, 28, 25, 0.55);
+        }
+
+        [data-theme="dark"] .system-message .message-content,
+        [data-theme="dark"] .typing-indicator {
+            background: rgba(36, 46, 42, 0.92);
+            border-color: rgba(212, 168, 83, 0.18);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        [data-theme="dark"] .message-content pre {
+            background: rgba(0, 0, 0, 0.35);
+        }
+
+        [data-theme="dark"] .chat-input-container {
+            background: rgba(24, 32, 29, 0.88);
+            border-top-color: rgba(255, 255, 255, 0.06);
+        }
+
+        [data-theme="dark"] .input-group {
+            background: rgba(36, 46, 42, 0.85);
+            border-color: rgba(94, 207, 150, 0.2);
+        }
+
+        [data-theme="dark"] .source-filter select {
+            background: rgba(36, 46, 42, 0.9);
+            border-color: rgba(212, 168, 83, 0.2);
+            color: var(--brown);
+        }
+
+        [data-theme="dark"] .history-item {
+            background: rgba(36, 46, 42, 0.65);
+        }
+
+        [data-theme="dark"] .history-item:hover {
+            background: rgba(46, 58, 53, 0.85);
+            border-color: rgba(94, 207, 150, 0.25);
+        }
+
+        [data-theme="dark"] .session-info {
+            background: rgba(36, 46, 42, 0.65);
+        }
+
+        [data-theme="dark"] .clear-history-btn {
+            background: rgba(36, 46, 42, 0.75);
+            border-color: rgba(212, 168, 83, 0.2);
+            color: var(--brown);
+        }
+
+        [data-theme="dark"] .history-item.active {
+            background: rgba(94, 207, 150, 0.12);
+            border-color: rgba(94, 207, 150, 0.35);
+        }
+
+        [data-theme="dark"] .history-item.active .history-question {
+            color: var(--sage-green-light);
+        }
+
+        [data-theme="dark"] .loading-overlay {
+            background: rgba(12, 18, 16, 0.75);
+        }
+
+        /* 全屏模式 */
+        :fullscreen .container,
+        :-webkit-full-screen .container {
+            max-width: none;
+            padding: 0.75rem 1rem 1rem;
+        }
+
+        :fullscreen .chat-container,
+        :-webkit-full-screen .chat-container {
+            min-height: 0;
+            height: 100%;
+            border-radius: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .chat-container {
+                flex-direction: column;
+                min-height: 0;
+            }
+
+            .sidebar {
+                width: 100%;
+                max-height: 220px;
+                flex-shrink: 0;
+                border-right: none;
+                border-bottom: 1px solid rgba(212, 168, 83, 0.25);
+            }
+
+            .sidebar-hero {
+                display: none;
+            }
+
+            .message-body {
+                max-width: 88%;
+            }
+
+            .brand-text h1 {
+                font-size: 1.35rem;
+            }
+
+            .header-btn {
+                width: 34px;
+                height: 34px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <div class="header-brand">
+                <img class="brand-avatar" src="/static/img/xiawula.jpg" alt="贤者">
+                <div class="brand-text">
+                    <h1>贤者</h1>
+                    <p>智慧问答 · 博学笃思</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="header-btn" id="darkModeBtn" type="button" title="黑夜模式" aria-label="切换黑夜模式">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="header-btn" id="fullscreenBtn" type="button" title="全屏" aria-label="切换全屏">
+                    <i class="fas fa-expand"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="chat-container">
+            <aside class="sidebar">
+                <div class="sidebar-hero">
+                    <img src="/static/img/xiawula.jpg" alt="贤者">
+                    <div class="sidebar-hero-overlay">
+                        <span>贤者 · 为你解惑</span>
+                    </div>
+                </div>
+                <div class="session-controls">
+                    <button class="new-session-btn" id="newSessionBtn">
+                        <i class="fas fa-plus"></i> 新会话
+                    </button>
+                    <button class="clear-history-btn" id="clearHistoryBtn">
+                        <i class="fas fa-trash-alt"></i> 清除
+                    </button>
+                </div>
+                <div class="history-title">历史会话</div>
+                <div class="history-list" id="historyList"></div>
+                <div class="session-info" id="sessionInfo"></div>
+            </aside>
+
+            <div class="main-content">
+                <div class="chat-history" id="chatHistory"></div>
+
+                <div class="chat-input-container">
+                    <div class="source-filter">
+                        <label for="sourceFilter"><i class="fas fa-bookmark"></i> 学科类别</label>
+                        <select id="sourceFilter">
+                            <option value="">全部</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <textarea class="chat-input" id="chatInput" placeholder="向贤者提问…"
+                            rows="1" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+                        <button class="send-btn" id="sendBtn" title="发送">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="loading-overlay" id="loadingOverlay">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SAGE_AVATAR = '/static/img/xiawula.jpg';
+        const WELCOME_TEXT = '你好，我是**贤者**。无论是学业疑难还是知识探索，我都在这里为你解答。';
+
+        let currentSessionId = null;
+        let isResponseInProgress = false;
+        let socket = null;
+        let sessions = [];
+
+        const chatHistory = document.getElementById('chatHistory');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const sourceFilter = document.getElementById('sourceFilter');
+        const historyList = document.getElementById('historyList');
+        const sessionInfo = document.getElementById('sessionInfo');
+        const newSessionBtn = document.getElementById('newSessionBtn');
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const darkModeBtn = document.getElementById('darkModeBtn');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+        const API_BASE_URL = '';
+        const THEME_STORAGE_KEY = 'sage-theme';
+        const SESSIONS_STORAGE_KEY = 'sage-sessions';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            initTheme();
+            initFullscreen();
+            loadSessionsFromStorage();
+            await loadSources();
+
+            if (sessions.length === 0) {
+                await createNewSession();
+            } else {
+                await switchToSession(sessions[0].id);
+            }
+
+            sendBtn.addEventListener('click', sendMessage);
+            chatInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            newSessionBtn.addEventListener('click', createNewSession);
+            clearHistoryBtn.addEventListener('click', clearHistory);
+            darkModeBtn.addEventListener('click', toggleDarkMode);
+            fullscreenBtn.addEventListener('click', toggleFullscreen);
+        });
+
+        function initTheme() {
+            const saved = localStorage.getItem(THEME_STORAGE_KEY);
+            const preferDark = saved === 'dark' ||
+                (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            setDarkMode(preferDark);
+        }
+
+        function setDarkMode(isDark) {
+            if (isDark) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem(THEME_STORAGE_KEY, 'dark');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem(THEME_STORAGE_KEY, 'light');
+            }
+            updateDarkModeIcon(isDark);
+        }
+
+        function toggleDarkMode() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            setDarkMode(!isDark);
+        }
+
+        function updateDarkModeIcon(isDark) {
+            darkModeBtn.innerHTML = isDark
+                ? '<i class="fas fa-sun"></i>'
+                : '<i class="fas fa-moon"></i>';
+            darkModeBtn.title = isDark ? '浅色模式' : '黑夜模式';
+            darkModeBtn.setAttribute('aria-label', isDark ? '切换浅色模式' : '切换黑夜模式');
+        }
+
+        function initFullscreen() {
+            document.addEventListener('fullscreenchange', updateFullscreenIcon);
+            updateFullscreenIcon();
+        }
+
+        async function toggleFullscreen() {
+            try {
+                if (!document.fullscreenElement) {
+                    await document.documentElement.requestFullscreen();
+                } else {
+                    await document.exitFullscreen();
+                }
+            } catch (error) {
+                console.error('全屏切换失败:', error);
+            }
+        }
+
+        function updateFullscreenIcon() {
+            const isFullscreen = !!document.fullscreenElement;
+            fullscreenBtn.innerHTML = isFullscreen
+                ? '<i class="fas fa-compress"></i>'
+                : '<i class="fas fa-expand"></i>';
+            fullscreenBtn.title = isFullscreen ? '退出全屏' : '全屏';
+            fullscreenBtn.setAttribute('aria-label', isFullscreen ? '退出全屏' : '进入全屏');
+        }
+
+        function loadSessionsFromStorage() {
+            try {
+                const saved = localStorage.getItem(SESSIONS_STORAGE_KEY);
+                sessions = saved ? JSON.parse(saved) : [];
+            } catch (error) {
+                console.error('读取会话列表失败:', error);
+                sessions = [];
+            }
+        }
+
+        function saveSessionsToStorage() {
+            localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(sessions));
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function upsertSessionMeta(sessionId, preview, roundCount) {
+            const existing = sessions.find(item => item.id === sessionId);
+            if (existing) {
+                if (preview) existing.preview = preview;
+                existing.roundCount = roundCount;
+                existing.updatedAt = Date.now();
+                sessions.sort((a, b) => b.updatedAt - a.updatedAt);
+            } else {
+                sessions.unshift({
+                    id: sessionId,
+                    preview: preview || '新会话',
+                    roundCount: roundCount || 0,
+                    updatedAt: Date.now()
+                });
+            }
+            saveSessionsToStorage();
+        }
+
+        function renderSessionList() {
+            historyList.innerHTML = '';
+            sessions.forEach(session => {
+                historyList.appendChild(createSessionListItem(session));
+            });
+        }
+
+        function createSessionListItem(session) {
+            const sessionItem = document.createElement('div');
+            sessionItem.className = 'history-item';
+            if (session.id === currentSessionId) {
+                sessionItem.classList.add('active');
+            }
+            sessionItem.innerHTML = `
+                <div class="history-question">${escapeHtml(session.preview || '新会话')}</div>
+                <div class="history-answer">会话 ${session.id.slice(0, 8)}… · ${session.roundCount || 0} 轮</div>
+            `;
+            sessionItem.addEventListener('click', () => {
+                if (session.id !== currentSessionId && !isResponseInProgress) {
+                    switchToSession(session.id);
+                }
+            });
+            return sessionItem;
+        }
+
+        function updateSessionInfo() {
+            if (!currentSessionId) return;
+            sessionInfo.textContent = `当前会话 · ${currentSessionId.slice(0, 8)}…`;
+        }
+
+        async function switchToSession(sessionId) {
+            currentSessionId = sessionId;
+            updateSessionInfo();
+            renderSessionList();
+            await loadChatForSession(sessionId);
+        }
+
+        async function loadChatForSession(sessionId) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/history/${sessionId}`);
+                if (!response.ok) throw new Error('获取历史记录失败');
+
+                const data = await response.json();
+                chatHistory.innerHTML = '';
+
+                if (data.history.length === 0) {
+                    renderWelcome();
+                } else {
+                    data.history.forEach(item => {
+                        addMessage('user', item.question);
+                        addMessage('system', item.answer);
+                    });
+                }
+
+                const preview = data.history.length > 0
+                    ? data.history[data.history.length - 1].question
+                    : '新会话';
+                upsertSessionMeta(sessionId, preview, data.history.length);
+                renderSessionList();
+            } catch (error) {
+                console.error('加载会话内容错误:', error);
+            }
+        }
+
+        async function refreshCurrentSessionMeta() {
+            if (!currentSessionId) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/history/${currentSessionId}`);
+                if (!response.ok) throw new Error('获取历史记录失败');
+
+                const data = await response.json();
+                const preview = data.history.length > 0
+                    ? data.history[data.history.length - 1].question
+                    : '新会话';
+                upsertSessionMeta(currentSessionId, preview, data.history.length);
+                renderSessionList();
+            } catch (error) {
+                console.error('刷新会话信息错误:', error);
+            }
+        }
+
+        function renderWelcome(customText) {
+            chatHistory.innerHTML = '';
+            addMessage('system', customText || WELCOME_TEXT);
+        }
+
+        async function createNewSession() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/create_session`, { method: 'POST' });
+                if (!response.ok) throw new Error('创建会话失败');
+
+                const data = await response.json();
+                currentSessionId = data.session_id;
+                upsertSessionMeta(currentSessionId, '新会话', 0);
+                updateSessionInfo();
+                renderSessionList();
+                renderWelcome();
+            } catch (error) {
+                console.error('创建会话错误:', error);
+                alert('创建会话失败，请刷新页面重试');
+            }
+        }
+
+        async function loadSources() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/sources`);
+                if (!response.ok) throw new Error('获取学科类别失败');
+
+                const data = await response.json();
+                sourceFilter.innerHTML = '<option value="">全部</option>';
+                data.sources.forEach(source => {
+                    const option = document.createElement('option');
+                    option.value = source;
+                    option.textContent = source;
+                    sourceFilter.appendChild(option);
+                });
+            } catch (error) {
+                console.error('加载学科类别错误:', error);
+            }
+        }
+
+        async function clearHistory() {
+            if (!currentSessionId) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/history/${currentSessionId}`, {
+                    method: 'DELETE'
+                });
+                if (!response.ok) throw new Error('清除历史记录失败');
+
+                upsertSessionMeta(currentSessionId, '新会话', 0);
+                renderSessionList();
+                renderWelcome('历史已清除。贤者随时待命，请继续提问。');
+            } catch (error) {
+                console.error('清除历史记录错误:', error);
+                alert('清除历史记录失败');
+            }
+        }
+
+        async function sendMessage() {
+            const query = chatInput.value.trim();
+            const filter = sourceFilter.value;
+
+            if (!query || isResponseInProgress) return;
+
+            chatInput.value = '';
+            chatInput.style.height = 'auto';
+            addMessage('user', query);
+            isResponseInProgress = true;
+            sendBtn.disabled = true;
+
+            const typingIndicator = document.createElement('div');
+            typingIndicator.className = 'typing-indicator';
+            typingIndicator.innerHTML = '<span></span><span></span><span></span>';
+            chatHistory.appendChild(typingIndicator);
+            scrollToBottom();
+
+            const messageElement = buildSystemMessageElement();
+
+            try {
+                await streamQuery(query, filter, messageElement.contentElement, typingIndicator, messageElement.root);
+                await refreshCurrentSessionMeta();
+            } catch (error) {
+                console.error('发送消息错误:', error);
+                if (typingIndicator.parentNode) chatHistory.removeChild(typingIndicator);
+                if (!messageElement.root.parentNode) {
+                    addMessage('system', `抱歉，发生错误：${error.message}`);
+                } else if (!messageElement.contentElement.textContent.trim()) {
+                    messageElement.contentElement.innerHTML = marked.parse(`抱歉，发生错误：${error.message}`);
+                }
+            } finally {
+                isResponseInProgress = false;
+                sendBtn.disabled = false;
+                scrollToBottom();
+            }
+        }
+
+        function buildSystemMessageElement() {
+            const root = document.createElement('div');
+            root.className = 'message system-message';
+
+            const avatar = document.createElement('img');
+            avatar.className = 'message-avatar';
+            avatar.src = SAGE_AVATAR;
+            avatar.alt = '贤者';
+
+            const body = document.createElement('div');
+            body.className = 'message-body';
+
+            const label = document.createElement('div');
+            label.className = 'message-label';
+            label.textContent = '贤者';
+
+            const contentElement = document.createElement('div');
+            contentElement.className = 'message-content';
+
+            body.appendChild(label);
+            body.appendChild(contentElement);
+            root.appendChild(avatar);
+            root.appendChild(body);
+
+            return { root, contentElement };
+        }
+
+        async function streamQuery(query, filter, contentElement, typingIndicator, messageElement) {
+            if (socket && socket.readyState === WebSocket.OPEN) {
+                socket.close();
+            }
+
+            return new Promise((resolve, reject) => {
+                const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                const wsUrl = `${wsProtocol}//${window.location.host}${API_BASE_URL}/api/stream`;
+                socket = new WebSocket(wsUrl);
+
+                let accumulatedContent = '';
+                let finished = false;
+                let messageShown = false;
+
+                function showMessageContainer() {
+                    if (messageShown) return;
+                    messageShown = true;
+                    if (typingIndicator.parentNode) chatHistory.removeChild(typingIndicator);
+                    if (!messageElement.parentNode) chatHistory.appendChild(messageElement);
+                }
+
+                function finish() {
+                    if (finished) return;
+                    finished = true;
+                    if (socket && socket.readyState === WebSocket.OPEN) socket.close();
+                    resolve();
+                }
+
+                socket.onopen = function() {
+                    socket.send(JSON.stringify({
+                        query: query,
+                        source_filter: filter || null,
+                        session_id: currentSessionId
+                    }));
+                };
+
+                socket.onmessage = function(event) {
+                    const data = JSON.parse(event.data);
+
+                    if (data.session_id) {
+                        currentSessionId = data.session_id;
+                        updateSessionInfo();
+                        renderSessionList();
+                    }
+
+                    switch (data.type) {
+                        case 'start':
+                            break;
+                        case 'token':
+                            showMessageContainer();
+                            accumulatedContent += data.token;
+                            contentElement.innerHTML = marked.parse(accumulatedContent);
+                            scrollToBottom();
+                            break;
+                        case 'end':
+                            showMessageContainer();
+                            if (!accumulatedContent.trim()) {
+                                contentElement.innerHTML = marked.parse('未找到相关答案。');
+                            }
+                            finish();
+                            break;
+                        case 'error':
+                            showMessageContainer();
+                            contentElement.innerHTML = marked.parse(`[错误: ${data.error}]`);
+                            finish();
+                            reject(new Error(data.error));
+                            break;
+                    }
+                };
+
+                socket.onerror = function(error) {
+                    showMessageContainer();
+                    if (!accumulatedContent.trim()) {
+                        contentElement.innerHTML = marked.parse('[连接错误，请稍后重试]');
+                    }
+                    reject(error);
+                };
+
+                socket.onclose = function() {
+                    finish();
+                };
+            });
+        }
+
+        function addMessage(type, content) {
+            const messageElement = document.createElement('div');
+            messageElement.className = `message ${type === 'user' ? 'user-message' : 'system-message'}`;
+
+            let avatar;
+            if (type === 'user') {
+                avatar = document.createElement('div');
+                avatar.className = 'message-avatar user';
+                avatar.innerHTML = '<i class="fas fa-user"></i>';
+            } else {
+                avatar = document.createElement('img');
+                avatar.className = 'message-avatar';
+                avatar.src = SAGE_AVATAR;
+                avatar.alt = '贤者';
+            }
+
+            const body = document.createElement('div');
+            body.className = 'message-body';
+
+            const label = document.createElement('div');
+            label.className = 'message-label';
+            label.textContent = type === 'user' ? '你' : '贤者';
+
+            const contentElement = document.createElement('div');
+            contentElement.className = 'message-content';
+            contentElement.innerHTML = marked.parse(content);
+
+            body.appendChild(label);
+            body.appendChild(contentElement);
+            messageElement.appendChild(avatar);
+            messageElement.appendChild(body);
+            chatHistory.appendChild(messageElement);
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+    </script>
+</body>
+</html>

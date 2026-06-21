@@ -1,0 +1,17 @@
+.idea/
+*.iml
+__pycache__/
+*.py[cod]
+*.class
+target/
+logs/
+*.log
+.env
+config.ini
+**/config.ini
+!**/config.ini.example
+models/
+bert_query_classifier/
+nlp_bert_document-segmentation_chinese-base/
+.DS_Store
+Thumbs.db

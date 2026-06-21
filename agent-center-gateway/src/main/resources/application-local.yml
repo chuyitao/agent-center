@@ -1,0 +1,26 @@
+spring:
+  cloud:
+    nacos:
+      server-addr: 192.168.150.101:8848 # nacos注册中心
+      username: nacos
+      password: nacos
+      discovery:
+        namespace: f923fb34-cb0a-4c06-8fca-ad61ea61a3f0
+        group: DEFAULT_GROUP
+        ip: 192.168.150.1
+      config:
+        file-extension: yaml
+  config:
+    import:
+      - nacos:shared-logs.yaml # 共享日志配置
+  data:
+    redis:
+      host: 192.168.150.101
+      port: 6379
+      password: 123321
+logging:
+    com.agent: debug
+jwt:
+  public-key: "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCiCJNC8S4VB3Ic4SfAOtOw2EngIEqz0kuRj3YfLwybISJICvWAcRAXKr+ZJv8ch4KROORbMkEgef316Yf8sMIDbpmE2VFMrd8ovsoL32cr6cKOAs+ic8KeTNnaIhu5Sq8r9DGyLDN0bOSlNATgLDIlVbeS3XjN0km9ZR2kI+c3TQIDAQAB"
+
+
